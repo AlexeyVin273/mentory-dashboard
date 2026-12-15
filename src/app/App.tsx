@@ -1,3 +1,10 @@
+import { StrictMode } from 'react'
+import DashboardPage from '@/pages/dashboard'
+
 export default function App() {
-  return <h1>Mentory Template</h1>
+  return (
+    <StrictMode>
+      <DashboardPage />
+    </StrictMode>
+  )
 }
