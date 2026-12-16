@@ -1,0 +1,95 @@
+.modal {
+  border: 0;
+  border-radius: 20px;
+  padding: 0;
+  box-shadow: 0 0 20px 2px var(--modal-shadow);
+  max-width: max(640px, 100%);
+
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 300ms ease,
+    transform 300ms ease,
+    display 300ms,
+    overlay 300ms;
+  transition-behavior: allow-discrete;
+}
+
+.modal header,
+.modal footer {
+  padding: 20px;
+
+  & h1,
+  & h2,
+  & h3,
+  & h4,
+  & h5,
+  & h6,
+  p {
+    margin: 0;
+  }
+}
+
+.modal header {
+  border-bottom: 1px solid var(--border-gray);
+  padding-right: 64px;
+}
+
+.modal footer {
+  border-top: 1px solid var(--border-gray);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: flex-end;
+}
+
+.body {
+  padding: 20px;
+}
+
+.modal::backdrop {
+  background-color: var(--modal-overlay-bg);
+  backdrop-filter: blur(5px);
+}
+
+.closeBtn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  cursor: pointer;
+  transition: color 0.3s ease;
+
+  & svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.closeBtn:hover,
+.closeBtn:focus-visible {
+  color: var(--text-active);
+}
+
+.modal[open] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@starting-style {
+  .modal[open] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal[open] {
+    transition: none;
+  }
+}

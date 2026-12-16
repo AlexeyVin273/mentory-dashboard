@@ -28,3 +28,16 @@
   color: #1d273b;
   font: inherit;
 }
+
+.confirmation {
+  p {
+    margin: 0;
+  }
+}
+
+.errorMessage {
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: red;
+}

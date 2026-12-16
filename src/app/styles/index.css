@@ -7,3 +7,18 @@ body {
   padding: 24px;
   font-family: system-ui, sans-serif;
 }
+
+.page-container {
+  max-width: 1536px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+:root {
+  --border-gray: rgb(206, 205, 205);
+  --modal-shadow: rgba(51, 50, 50, 0.4);
+  --modal-overlay-bg: rgba(19, 15, 15, 0.4);
+
+  --text-default: #000000;
+  --text-active: #979595;
+}

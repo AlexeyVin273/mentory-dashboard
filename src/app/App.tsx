@@ -4,7 +4,9 @@ import DashboardPage from '@/pages/dashboard'
 export default function App() {
   return (
     <StrictMode>
-      <DashboardPage />
+      <main className="page-container">
+        <DashboardPage />
+      </main>
     </StrictMode>
   )
 }
