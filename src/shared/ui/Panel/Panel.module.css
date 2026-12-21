@@ -42,37 +42,3 @@
   margin-top: auto;
   padding-top: 0.5rem;
 }
-
-.actions button {
-  max-width: 100%;
-  min-height: 2.75rem;
-  padding: 0.625rem 1rem;
-  border: 1px solid transparent;
-  border-radius: 0.625rem;
-  background: #354bc2;
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
-.actions button:hover:not(:disabled) {
-  background: #293c9e;
-}
-
-.actions button:active:not(:disabled) {
-  background: #21317f;
-}
-
-.actions button:focus-visible {
-  outline: 3px solid #354bc2;
-  outline-offset: 3px;
-}
-
-.actions button:disabled {
-  background: #e8ebf2;
-  color: #626d80;
-  cursor: not-allowed;
-}

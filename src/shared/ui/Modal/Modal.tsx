@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Button } from '../Button/Button'
 import type { ModalProps } from './Modal.types'
 import styles from './Modal.module.css'
 
@@ -21,25 +22,24 @@ export const Modal = (props: ModalProps) => {
     <dialog ref={dialogRef} className={styles.modal}>
       <header>
         <h2>{title}</h2>
-        <button
-          type="button"
+        <Button
+          variant="icon-only"
+          size="sm"
           className={styles.closeBtn}
           aria-label="Закрыть диалог"
           onClick={onRequestClose}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M6 6L18 18M18 6L6 18" />
-          </svg>
-        </button>
+          icon={
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+            >
+              <path d="M6 6L18 18M18 6L6 18" />
+            </svg>
+          }
+        />
       </header>
       <div className={styles.body}>{children}</div>
       {!!actions && <footer className="">{actions}</footer>}

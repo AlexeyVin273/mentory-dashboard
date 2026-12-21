@@ -5,7 +5,7 @@ import {
   type CourseFormErrors,
   type EditFormProps,
 } from '../model/course-form'
-import { Modal } from '@/shared/ui'
+import { Button, Modal } from '@/shared/ui'
 import styles from './EditCourseForm.module.css'
 
 export const EditCourseForm = ({
@@ -163,12 +163,10 @@ export const EditCourseForm = ({
             </span>
           )}
         </label>
-        <button className={styles.submit} type="submit">
-          Сохранить
-        </button>
-        <button className={styles.reset} type="reset">
+        <Button type="submit">Сохранить</Button>
+        <Button variant="secondary" type="reset">
           Отменить
-        </button>
+        </Button>
       </form>
     </Modal>
   )

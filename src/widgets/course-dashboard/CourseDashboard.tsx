@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from 'react'
 import type { Course, CourseSource } from '@/entities/course'
-import { Panel, Table, Select, Modal } from '@/shared/ui'
+import { Button, Panel, Table, Select, Modal } from '@/shared/ui'
 import { EditCourseForm } from '@/features/edit-course'
 // import ControlledSearch from '../ControlledSearch/ControlledSearch'
 import { loadCourses } from '@/entities/course'
@@ -15,7 +15,6 @@ const CourseDashboard = () => {
   )
   // const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null)
   const [editingCourse, setEditingCourse] = useState<Course | null>(null)
-  const [showEditForm, setShowEditForm] = useState(false)
   const [loadedData, setLoadedData] = useState(() => loadCourses(fixture))
 
   const courses: Course[] = loadedData.ok ? loadedData.data : []
@@ -39,7 +38,6 @@ const CourseDashboard = () => {
   const handleFixtureChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const value = event.currentTarget.value as CourseSource
     setPendingFixture(value)
-    // setFixture(value)
   }
 
   const handleFixtureConfirmed = () => {
@@ -52,7 +50,6 @@ const CourseDashboard = () => {
 
   const handleEdit = (course: Course) => {
     setEditingCourse(course)
-    setShowEditForm(true)
   }
 
   const handleCourseSave = (updatedCourse: Course) => {
@@ -73,7 +70,7 @@ const CourseDashboard = () => {
       }
     })
 
-    setShowEditForm(false)
+    setEditingCourse(null)
   }
 
   const columns = [
@@ -96,15 +93,9 @@ const CourseDashboard = () => {
       id: 'actions',
       title: 'Действия',
       render: (course: Course) => (
-        <button
-          type="button"
-          className={styles.editButton}
-          onClick={() => {
-            handleEdit(course)
-          }}
-        >
+        <Button variant="ghost" size="sm" onClick={() => handleEdit(course)}>
           Редактировать
-        </button>
+        </Button>
       ),
     },
   ]
@@ -152,13 +143,13 @@ const CourseDashboard = () => {
             />
 
             {/* <ControlledSearch search={search} onSearchChange={setSearch} /> */}
-            <button
+            <Button
+              variant="outline"
               className={styles.resetButton}
-              type="button"
               onClick={resetFiltersHandler}
             >
               Сбросить фильтры
-            </button>
+            </Button>
           </div>
         </Panel>
         {loadedData.ok && (
@@ -183,12 +174,12 @@ const CourseDashboard = () => {
         onRequestClose={() => setPendingFixture(null)}
         actions={
           <>
-            <button type="button" onClick={() => setPendingFixture(null)}>
+            <Button variant="secondary" onClick={() => setPendingFixture(null)}>
               Отмена
-            </button>
-            <button type="button" onClick={handleFixtureConfirmed}>
+            </Button>
+            <Button variant="danger" onClick={handleFixtureConfirmed}>
               Подтвердить
-            </button>
+            </Button>
           </>
         }
       >
@@ -199,9 +190,9 @@ const CourseDashboard = () => {
       {editingCourse && (
         <EditCourseForm
           course={editingCourse}
-          show={showEditForm}
+          show={editingCourse !== null}
           onSave={handleCourseSave}
-          onReset={() => setShowEditForm(false)}
+          onReset={() => setEditingCourse(null)}
         />
       )}
     </>
