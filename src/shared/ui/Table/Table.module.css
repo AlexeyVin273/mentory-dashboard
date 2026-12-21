@@ -23,6 +23,10 @@
   white-space: nowrap;
 }
 
+.table th button {
+  margin: 0 calc(-1 * var(--button-padding));
+}
+
 .table td {
   padding: 20px 24px;
   border-bottom: 1px solid #edf0e9;

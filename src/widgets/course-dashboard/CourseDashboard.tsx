@@ -1,9 +1,13 @@
 import { useState, type ChangeEvent } from 'react'
 import type { Course, CourseSource } from '@/entities/course'
+import type { SortConfig, TableColumn } from '@/shared/ui'
 import { Button, Panel, Table, Select, Modal, Input } from '@/shared/ui'
 import { EditCourseForm } from '@/features/edit-course'
 import { loadCourses } from '@/entities/course'
 import styles from './CourseDashboard.module.css'
+
+type CourseSortField = 'title' | 'seats'
+type CourseSort = SortConfig<CourseSortField>
 
 const CourseDashboard = () => {
   const [fixture, setFixture] = useState<CourseSource>('valid')
@@ -16,6 +20,7 @@ const CourseDashboard = () => {
   // const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null)
   const [editingCourse, setEditingCourse] = useState<Course | null>(null)
   const [loadedData, setLoadedData] = useState(() => loadCourses(fixture))
+  const [sort, setSort] = useState<CourseSort | null>(null)
 
   const courses: Course[] = loadedData.ok ? loadedData.data : []
 
@@ -25,6 +30,21 @@ const CourseDashboard = () => {
   const filteredCourses = categoryCourses.filter((course) =>
     course.title.toLowerCase().includes(search.trim().toLowerCase()),
   )
+
+  const sortedCourses = filteredCourses.toSorted((a: Course, b: Course) => {
+    if (!sort) return 0
+
+    switch (sort.field) {
+      case 'seats':
+        return sort.direction === 'asc' ? a.seats - b.seats : b.seats - a.seats
+      case 'title':
+        return sort.direction === 'asc'
+          ? a.title.localeCompare(b.title)
+          : b.title.localeCompare(a.title)
+      default:
+        return 0
+    }
+  })
 
   // const courseSelectHandler = (id: string) => {
   //   setSelectedCourseId(id)
@@ -85,10 +105,33 @@ const CourseDashboard = () => {
     setHasChanges(true)
   }
 
-  const columns = [
+  const handleSort = (field: CourseSortField) => {
+    if (sort && sort.field === field && sort.direction === 'desc') {
+      setSort(null)
+
+      return
+    }
+
+    if (sort && sort.field === field) {
+      setSort({
+        field: field,
+        direction: sort.direction === 'asc' ? 'desc' : 'asc',
+      })
+
+      return
+    }
+
+    setSort({
+      field,
+      direction: 'asc',
+    })
+  }
+
+  const columns: TableColumn<Course, CourseSortField>[] = [
     {
       id: 'title',
       title: 'Название курса',
+      sortable: true,
       render: (course: Course) => course.title,
     },
     {
@@ -104,6 +147,7 @@ const CourseDashboard = () => {
     {
       id: 'seats',
       title: 'Свободных мест',
+      sortable: true,
       render: (course: Course) => `${course.seats} мест`,
     },
     {
@@ -174,11 +218,13 @@ const CourseDashboard = () => {
           </div>
         </Panel>
         {loadedData.ok && (
-          <Panel title={`Найдено курсов: ${filteredCourses.length}`}>
+          <Panel title={`Найдено курсов: ${sortedCourses.length}`}>
             <Table
-              rows={filteredCourses}
+              rows={sortedCourses}
               getRowKey={(course) => course.id}
               columns={columns}
+              sort={sort}
+              onSort={handleSort}
             />
           </Panel>
         )}

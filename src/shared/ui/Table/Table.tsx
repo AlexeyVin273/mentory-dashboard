@@ -1,18 +1,29 @@
-import type { Key, ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import type { TableColumn, TableProps } from './Table.types'
 import styles from './Table.module.css'
+import { Button } from '../Button/Button'
+import SortIcon from '@/shared/assets/icons/sort.svg?react'
+import SortAscIcon from '@/shared/assets/icons/sort-asc.svg?react'
+import SortDescIcon from '@/shared/assets/icons/sort-desc.svg?react'
 
-export type TableProps<T> = {
-  rows: T[]
-  getRowKey: (row: T) => Key
-  columns: {
-    id: string
-    title: string
-    render: (row: T) => ReactNode
-  }[]
-}
+export const Table = <T, TSortField extends string = never>(
+  props: TableProps<T, TSortField>,
+) => {
+  const { rows, getRowKey, columns, sort, onSort } = props
 
-export const Table = <T,>(props: TableProps<T>) => {
-  const { rows, getRowKey, columns } = props
+  const getSortIcon = (field: TSortField): ReactNode => {
+    if (!sort || sort.field !== field) return <SortIcon />
+
+    return sort.direction === 'desc' ? <SortDescIcon /> : <SortAscIcon />
+  }
+
+  const getAriaSort = (
+    column: TableColumn<T, TSortField>,
+  ): 'ascending' | 'descending' | undefined => {
+    if (!column.sortable || !sort || sort.field !== column.id) return undefined
+
+    return sort.direction === 'asc' ? 'ascending' : 'descending'
+  }
 
   return (
     <div className={styles.tableScroll}>
@@ -20,8 +31,20 @@ export const Table = <T,>(props: TableProps<T>) => {
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column.id} scope="col">
-                {column.title}
+              <th key={column.id} scope="col" aria-sort={getAriaSort(column)}>
+                {column.sortable ? (
+                  <Button
+                    variant="ghost"
+                    icon={getSortIcon(column.id)}
+                    iconPosition="right"
+                    size="sm"
+                    onClick={() => onSort?.(column.id)}
+                  >
+                    {column.title}
+                  </Button>
+                ) : (
+                  column.title
+                )}
               </th>
             ))}
           </tr>
