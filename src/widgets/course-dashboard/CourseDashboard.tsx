@@ -23,7 +23,7 @@ const CourseDashboard = () => {
     (course) => !category || course.category === category,
   )
   const filteredCourses = categoryCourses.filter((course) =>
-    course.title.toLowerCase().includes(search.toLowerCase()),
+    course.title.toLowerCase().includes(search.trim().toLowerCase()),
   )
 
   // const courseSelectHandler = (id: string) => {
