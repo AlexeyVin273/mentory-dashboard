@@ -5,7 +5,7 @@ import {
   type CourseFormErrors,
   type EditFormProps,
 } from '../model/course-form'
-import { Button, Modal } from '@/shared/ui'
+import { Button, Modal, Input } from '@/shared/ui'
 import styles from './EditCourseForm.module.css'
 
 export const EditCourseForm = ({
@@ -100,9 +100,6 @@ export const EditCourseForm = ({
     }
   }
 
-  const hasTitleErrors = Boolean(errors.title)
-  const hasSeatsErrors = Boolean(errors.seats)
-
   return (
     <Modal
       id={formId}
@@ -115,54 +112,24 @@ export const EditCourseForm = ({
         onSubmit={handleSubmit}
         onReset={handleReset}
       >
-        <label className={styles.field}>
-          <span className={styles.label}>Название курса</span>
-          <input
-            className={styles.input}
-            type="text"
-            placeholder="Введите название"
-            value={draft.title}
-            onChange={handleTitleChange}
-            aria-invalid={hasTitleErrors}
-            aria-describedby={
-              hasTitleErrors ? `${formId}-title-error` : undefined
-            }
-          />
-          {hasTitleErrors && (
-            <span
-              className={styles.error}
-              id={`${formId}-title-error`}
-              role="alert"
-            >
-              {errors.title}
-            </span>
-          )}
-        </label>
-        <label className={styles.field}>
-          <span className={styles.label}>Количество мест</span>
-          <input
-            className={styles.input}
-            type="text"
-            inputMode="numeric"
-            placeholder="Например, 12"
-            value={draft.seats}
-            onChange={handleSeatsChange}
-            aria-invalid={hasSeatsErrors}
-            aria-describedby={`${formId}-seats-hint${hasSeatsErrors ? ` ${formId}-seats-error` : ''}`}
-          />
-          <span className={styles.hint} id={`${formId}-seats-hint`}>
-            Целое число от 0
-          </span>
-          {hasSeatsErrors && (
-            <span
-              className={styles.error}
-              id={`${formId}-seats-error`}
-              role="alert"
-            >
-              {errors.seats}
-            </span>
-          )}
-        </label>
+        <Input
+          id={`${formId}-title`}
+          label="Название курса"
+          placeholder="Введите название"
+          value={draft.title}
+          onChange={handleTitleChange}
+          error={errors.title}
+        />
+        <Input
+          id={`${formId}-seats`}
+          label="Количество мест"
+          inputMode="numeric"
+          placeholder="Например, 12"
+          value={draft.seats}
+          onChange={handleSeatsChange}
+          hint="Целое число от 0"
+          error={errors.seats}
+        />
         <Button type="submit">Сохранить</Button>
         <Button variant="secondary" type="reset">
           Отменить

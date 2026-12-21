@@ -1,4 +1,5 @@
 import type { ChangeEvent } from 'react'
+import fieldStyles from '../Field.module.css'
 import styles from './Select.module.css'
 
 export type SelectProps = {
@@ -23,9 +24,16 @@ export const Select = (props: SelectProps) => {
   }
 
   return (
-    <div className={styles.select}>
-      <label htmlFor={id}>{label}</label>
-      <select id={id} value={value} onChange={handleSelectChange}>
+    <div className={fieldStyles.field}>
+      <label className={fieldStyles.label} htmlFor={id}>
+        {label}
+      </label>
+      <select
+        className={styles.select}
+        id={id}
+        value={value}
+        onChange={handleSelectChange}
+      >
         <option disabled hidden>
           {placeholder}
         </option>

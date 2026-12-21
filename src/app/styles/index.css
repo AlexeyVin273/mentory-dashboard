@@ -14,6 +14,16 @@ body {
   padding: 0 40px;
 }
 
+@media (max-width: 56rem) {
+  body {
+    padding: 1rem;
+  }
+
+  .page-container {
+    padding: 0;
+  }
+}
+
 :root {
   --border-gray: rgb(206, 205, 205);
   --modal-shadow: rgba(51, 50, 50, 0.4);

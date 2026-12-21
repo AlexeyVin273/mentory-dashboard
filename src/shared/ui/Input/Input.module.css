@@ -1,0 +1,22 @@
+.input {
+  composes: control from '../Field.module.css';
+}
+
+.input::placeholder {
+  color: #64748b;
+}
+
+.hint,
+.error {
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.hint {
+  color: #64748b;
+}
+
+.error {
+  color: #b91c1c;
+}

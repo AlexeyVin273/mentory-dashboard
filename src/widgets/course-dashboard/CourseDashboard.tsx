@@ -1,8 +1,7 @@
 import { useState, type ChangeEvent } from 'react'
 import type { Course, CourseSource } from '@/entities/course'
-import { Button, Panel, Table, Select, Modal } from '@/shared/ui'
+import { Button, Panel, Table, Select, Modal, Input } from '@/shared/ui'
 import { EditCourseForm } from '@/features/edit-course'
-// import ControlledSearch from '../ControlledSearch/ControlledSearch'
 import { loadCourses } from '@/entities/course'
 import styles from './CourseDashboard.module.css'
 
@@ -93,6 +92,11 @@ const CourseDashboard = () => {
       render: (course: Course) => course.title,
     },
     {
+      id: 'version',
+      title: 'Версия',
+      render: (course: Course) => course.version,
+    },
+    {
       id: 'category',
       title: 'Категория',
       render: (course: Course) => course.category,
@@ -126,49 +130,53 @@ const CourseDashboard = () => {
           )
         } */}
 
-        <Panel title="Фильтры и поиск">
-          <Select
-            id="fixture-source"
-            label="Источник данных"
-            value={fixture}
-            onChange={handleFixtureChange}
-            placeholder="Выберите источник данных"
-            options={[
-              { value: 'valid', text: 'Корректные данные' },
-              { value: 'empty', text: 'Пустой список' },
-              { value: 'invalid', text: 'Некорректные данные' },
-              { value: 'duplicate', text: 'Дублирующиеся id' },
-            ]}
-          />
-          <div className={styles.filtersContainer}>
+        <Panel title="Каталог курсов">
+          <div className={styles.controls}>
             <Select
-              id="course-category"
-              label="Категория"
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-              placeholder="Выберите категорию"
+              id="fixture-source"
+              label="Источник данных"
+              value={fixture}
+              onChange={handleFixtureChange}
+              placeholder="Выберите источник данных"
               options={[
-                { value: 'all', text: 'Все категории' },
-                { value: 'frontend', text: 'Frontend' },
-                { value: 'fullstack', text: 'Fullstack' },
-                { value: 'quality', text: 'Quality' },
+                { value: 'valid', text: 'Корректные данные' },
+                { value: 'empty', text: 'Пустой список' },
+                { value: 'invalid', text: 'Некорректные данные' },
+                { value: 'duplicate', text: 'Дублирующиеся id' },
               ]}
             />
-
-            {/* <ControlledSearch search={search} onSearchChange={setSearch} /> */}
-            <Button
-              variant="outline"
-              className={styles.resetButton}
-              onClick={resetFiltersHandler}
-            >
-              Сбросить фильтры
-            </Button>
+            <div className={styles.filtersContainer}>
+              <Select
+                id="course-category"
+                label="Категория"
+                value={category}
+                onChange={(event) => setCategory(event.target.value)}
+                placeholder="Выберите категорию"
+                options={[
+                  { value: '', text: 'Все категории' },
+                  { value: 'frontend', text: 'Frontend' },
+                  { value: 'fullstack', text: 'Fullstack' },
+                  { value: 'quality', text: 'Quality' },
+                ]}
+              />
+              <Input
+                id="course-search"
+                type="search"
+                label="Поиск"
+                placeholder="Название курса"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              <Button variant="outline" onClick={resetFiltersHandler}>
+                Сбросить фильтры
+              </Button>
+            </div>
           </div>
         </Panel>
         {loadedData.ok && (
           <Panel title={`Найдено курсов: ${filteredCourses.length}`}>
             <Table
-              rows={loadedData.data}
+              rows={filteredCourses}
               getRowKey={(course) => course.id}
               columns={columns}
             />
