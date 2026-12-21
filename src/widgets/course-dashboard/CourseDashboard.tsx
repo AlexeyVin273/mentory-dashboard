@@ -8,6 +8,7 @@ import styles from './CourseDashboard.module.css'
 
 const CourseDashboard = () => {
   const [fixture, setFixture] = useState<CourseSource>('valid')
+  const [hasChanges, setHasChanges] = useState(false)
   const [category, setCategory] = useState('')
   const [search, setSearch] = useState('')
   const [pendingFixture, setPendingFixture] = useState<CourseSource | null>(
@@ -35,17 +36,28 @@ const CourseDashboard = () => {
     setSearch('')
   }
 
+  const changeFixture = (source: CourseSource) => {
+    setFixture(source)
+    setLoadedData(loadCourses(source))
+    setPendingFixture(null)
+    setHasChanges(false)
+  }
+
   const handleFixtureChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const value = event.currentTarget.value as CourseSource
-    setPendingFixture(value)
+
+    if (hasChanges) {
+      setPendingFixture(value)
+      return
+    }
+
+    changeFixture(value)
   }
 
   const handleFixtureConfirmed = () => {
     if (pendingFixture === null) return
 
-    setFixture(pendingFixture)
-    setLoadedData(loadCourses(pendingFixture))
-    setPendingFixture(null)
+    changeFixture(pendingFixture)
   }
 
   const handleEdit = (course: Course) => {
@@ -71,6 +83,7 @@ const CourseDashboard = () => {
     })
 
     setEditingCourse(null)
+    setHasChanges(true)
   }
 
   const columns = [
