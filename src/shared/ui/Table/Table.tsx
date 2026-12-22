@@ -9,7 +9,7 @@ import SortDescIcon from '@/shared/assets/icons/sort-desc.svg?react'
 export const Table = <T, TSortField extends string = never>(
   props: TableProps<T, TSortField>,
 ) => {
-  const { rows, getRowKey, columns, sort, onSort } = props
+  const { rows, getRowKey, columns, sort, onSort, emptyState } = props
 
   const getSortIcon = (field: TSortField): ReactNode => {
     if (!sort || sort.field !== field) return <SortIcon />
@@ -62,13 +62,17 @@ export const Table = <T, TSortField extends string = never>(
             <tr>
               <td colSpan={columns.length} className={styles.emptyState}>
                 <div className={styles.emptyContent}>
-                  <span className={styles.emptyIcon} aria-hidden="true">
-                    ≡
-                  </span>
-                  <strong>Пока нет данных</strong>
-                  <span>
-                    Здесь появятся записи, когда список будет заполнен.
-                  </span>
+                  {emptyState ?? (
+                    <>
+                      <span className={styles.emptyIcon} aria-hidden="true">
+                        ≡
+                      </span>
+                      <strong>Пока нет данных</strong>
+                      <span>
+                        Здесь появятся записи, когда список будет заполнен.
+                      </span>
+                    </>
+                  )}
                 </div>
               </td>
             </tr>

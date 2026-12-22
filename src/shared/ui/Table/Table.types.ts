@@ -18,4 +18,5 @@ export type TableProps<T, TSortField extends string = never> = {
   columns: TableColumn<T, TSortField>[]
   sort?: SortConfig<TSortField> | null
   onSort?: (field: TSortField) => void
+  emptyState?: ReactNode
 }

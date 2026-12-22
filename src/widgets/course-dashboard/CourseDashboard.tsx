@@ -168,6 +168,10 @@ const CourseDashboard = () => {
     },
   ]
 
+  const emptySearchResults = (
+    <strong>Попробуйте изменить параметры поиска или сбросить фильтры.</strong>
+  )
+
   return (
     <>
       <div className={styles.catalog}>
@@ -224,7 +228,7 @@ const CourseDashboard = () => {
             </div>
           </div>
         </Panel>
-        {loadedData.ok && (
+        {loadedData.ok && courses.length > 0 && (
           <Panel
             title={
               <CourseSummary
@@ -239,7 +243,17 @@ const CourseDashboard = () => {
               columns={columns}
               sort={sort}
               onSort={handleSort}
+              emptyState={emptySearchResults}
             />
+          </Panel>
+        )}
+        {loadedData.ok && courses.length === 0 && (
+          <Panel title="Нет доступных курсов ">
+            <p>
+              В выбранном источнике данных нет курсов.
+              <br />
+              Попробуйте выбрать другой источник.
+            </p>
           </Panel>
         )}
         {!loadedData.ok && (
