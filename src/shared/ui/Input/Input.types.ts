@@ -2,7 +2,7 @@ import type { ChangeEvent, ComponentPropsWithoutRef } from 'react'
 
 export type InputProps = Omit<
   ComponentPropsWithoutRef<'input'>,
-  'value' | 'defaultValue' | 'onChnage'
+  'value' | 'defaultValue' | 'onChange'
 > & {
   id: string
   label: string
