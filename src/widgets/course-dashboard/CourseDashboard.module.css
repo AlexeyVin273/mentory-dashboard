@@ -12,6 +12,21 @@
   align-items: end;
 }
 
+.controls + .notice {
+  margin-block: 1rem 0;
+  padding: 0.75rem 1rem 0.75rem 2.75rem;
+  border-radius: 0.625rem;
+  background-color: #eff6ff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 11v5M12 7.5v.25'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0.875rem 0.8125rem;
+  background-size: 1.25rem;
+  color: #475569;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
 .filtersContainer {
   display: grid;
   grid-template-columns: minmax(11rem, 1fr) minmax(14rem, 1.65fr) max-content;

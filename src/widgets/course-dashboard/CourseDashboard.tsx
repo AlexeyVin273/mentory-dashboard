@@ -2,7 +2,7 @@ import { useState, type ChangeEvent } from 'react'
 import type { Course, CourseSource } from '@/entities/course'
 import type { SortConfig, TableColumn } from '@/shared/ui'
 import { Button, Panel, Table, Select, Modal, Input } from '@/shared/ui'
-import { EditCourseForm } from '@/features/edit-course'
+import { EditCourseForm, useCourseEditor } from '@/features/edit-course'
 import CourseSummary from './CourseSummary'
 import { loadCourses } from '@/entities/course'
 import styles from './CourseDashboard.module.css'
@@ -19,11 +19,12 @@ const CourseDashboard = () => {
     null,
   )
   // const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null)
-  const [editingCourse, setEditingCourse] = useState<Course | null>(null)
   const [loadedData, setLoadedData] = useState(() => loadCourses(fixture))
   const [sort, setSort] = useState<CourseSort | null>(null)
 
   const courses: Course[] = loadedData.ok ? loadedData.data : []
+
+  const editor = useCourseEditor(courses)
 
   const categoryCourses = courses.filter(
     (course) => !category || course.category === category,
@@ -48,6 +49,10 @@ const CourseDashboard = () => {
     }
   })
 
+  const isSelectedCourseHidden =
+    editor.selectedCourseId !== null &&
+    !filteredCourses.some((course) => course.id === editor.selectedCourseId)
+
   const totalSeats = filteredCourses.reduce(
     (summ, course) => summ + course.seats,
     0,
@@ -67,12 +72,15 @@ const CourseDashboard = () => {
     setLoadedData(loadCourses(source))
     setPendingFixture(null)
     setHasChanges(false)
+    resetFiltersHandler()
+    setSort(null)
+    editor.closeEditor()
   }
 
   const handleFixtureChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const value = event.currentTarget.value as CourseSource
 
-    if (hasChanges) {
+    if (hasChanges || editor.isDirty) {
       setPendingFixture(value)
       return
     }
@@ -84,10 +92,6 @@ const CourseDashboard = () => {
     if (pendingFixture === null) return
 
     changeFixture(pendingFixture)
-  }
-
-  const handleEdit = (course: Course) => {
-    setEditingCourse(course)
   }
 
   const handleCourseSave = (updatedCourse: Course) => {
@@ -108,7 +112,7 @@ const CourseDashboard = () => {
       }
     })
 
-    setEditingCourse(null)
+    editor.closeEditor()
     setHasChanges(true)
   }
 
@@ -138,30 +142,39 @@ const CourseDashboard = () => {
     {
       id: 'title',
       title: 'Название курса',
+      minWidth: '10rem',
       sortable: true,
       render: (course: Course) => course.title,
     },
     {
       id: 'version',
       title: 'Версия',
+      minWidth: '4rem',
       render: (course: Course) => course.version,
     },
     {
       id: 'category',
       title: 'Категория',
+      minWidth: '5.5rem',
       render: (course: Course) => course.category,
     },
     {
       id: 'seats',
       title: 'Свободных мест',
+      minWidth: '9.5rem',
       sortable: true,
       render: (course: Course) => `${course.seats} мест`,
     },
     {
       id: 'actions',
       title: 'Действия',
+      minWidth: '8rem',
       render: (course: Course) => (
-        <Button variant="ghost" size="sm" onClick={() => handleEdit(course)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => editor.selectCourse(course)}
+        >
           Редактировать
         </Button>
       ),
@@ -184,6 +197,17 @@ const CourseDashboard = () => {
             </Panel>
           )
         } */}
+        {editor.selectedCourse && editor.draft && (
+          <EditCourseForm
+            key={editor.selectedCourse.id}
+            course={editor.selectedCourse}
+            draft={editor.draft}
+            isHidden={isSelectedCourseHidden}
+            onChange={editor.setDraft}
+            onSave={handleCourseSave}
+            onReset={editor.closeEditor}
+          />
+        )}
 
         <Panel title="Каталог курсов">
           <div className={styles.controls}>
@@ -227,6 +251,10 @@ const CourseDashboard = () => {
               </Button>
             </div>
           </div>
+          <p className={styles.notice}>
+            Все изменения хранятся в памяти приложения и сбрасываются при
+            перезагрузке страницы.
+          </p>
         </Panel>
         {loadedData.ok && courses.length > 0 && (
           <Panel
@@ -244,6 +272,8 @@ const CourseDashboard = () => {
               sort={sort}
               onSort={handleSort}
               emptyState={emptySearchResults}
+              selectedRowKey={editor.selectedCourseId}
+              onRowSelect={editor.selectCourse}
             />
           </Panel>
         )}
@@ -282,14 +312,30 @@ const CourseDashboard = () => {
           <p>При смене источника данных изменения будут потеряны!</p>
         </div>
       </Modal>
-      {editingCourse && (
-        <EditCourseForm
-          course={editingCourse}
-          show={editingCourse !== null}
-          onSave={handleCourseSave}
-          onReset={() => setEditingCourse(null)}
-        />
-      )}
+      <Modal
+        id="course-change-confirmation"
+        open={editor.pendingCourseId !== null}
+        title="Сменить выбранный курс?"
+        onRequestClose={editor.cancelCourseChange}
+        actions={
+          <>
+            <Button variant="secondary" onClick={editor.cancelCourseChange}>
+              Остаться
+            </Button>
+
+            <Button variant="danger" onClick={editor.confirmCourseChange}>
+              Сменить курс
+            </Button>
+          </>
+        }
+      >
+        <div className={styles.confirmation}>
+          <p>
+            У вас есть несохранённые изменения. При переходе к другому курсу они
+            будут потеряны.
+          </p>
+        </div>
+      </Modal>
     </>
   )
 }

@@ -9,7 +9,16 @@ import SortDescIcon from '@/shared/assets/icons/sort-desc.svg?react'
 export const Table = <T, TSortField extends string = never>(
   props: TableProps<T, TSortField>,
 ) => {
-  const { rows, getRowKey, columns, sort, onSort, emptyState } = props
+  const {
+    rows,
+    getRowKey,
+    columns,
+    sort,
+    onSort,
+    emptyState,
+    selectedRowKey,
+    onRowSelect,
+  } = props
 
   const getSortIcon = (field: TSortField): ReactNode => {
     if (!sort || sort.field !== field) return <SortIcon />
@@ -31,7 +40,12 @@ export const Table = <T, TSortField extends string = never>(
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column.id} scope="col" aria-sort={getAriaSort(column)}>
+              <th
+                key={column.id}
+                scope="col"
+                style={{ minWidth: column.minWidth }}
+                aria-sort={getAriaSort(column)}
+              >
                 {column.sortable ? (
                   <Button
                     variant="ghost"
@@ -52,7 +66,22 @@ export const Table = <T, TSortField extends string = never>(
         <tbody>
           {rows.length > 0 ? (
             rows.map((row) => (
-              <tr key={getRowKey(row)} className={styles.row}>
+              <tr
+                key={getRowKey(row)}
+                className={styles.row}
+                data-selectable={onRowSelect ? true : undefined}
+                data-selected={selectedRowKey === getRowKey(row)}
+                onClick={(event) => {
+                  if (
+                    event.target instanceof Element &&
+                    event.target.closest('button, a, input, select, textarea')
+                  ) {
+                    return
+                  }
+
+                  onRowSelect?.(row)
+                }}
+              >
                 {columns.map((column) => (
                   <td key={column.id}>{column.render(row)}</td>
                 ))}

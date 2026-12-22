@@ -19,7 +19,14 @@ export const Modal = (props: ModalProps) => {
   }, [open])
 
   return (
-    <dialog ref={dialogRef} className={styles.modal}>
+    <dialog
+      ref={dialogRef}
+      className={styles.modal}
+      onCancel={(event) => {
+        event.preventDefault()
+        onRequestClose()
+      }}
+    >
       <header>
         <h2>{title}</h2>
         <Button
