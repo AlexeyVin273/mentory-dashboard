@@ -1,79 +1,45 @@
 import { useState, type ChangeEvent } from 'react'
 import type { Course, CourseSource } from '@/entities/course'
-import type { SortConfig, TableColumn } from '@/shared/ui'
-import { Button, Panel, Table, Select, Modal, Input } from '@/shared/ui'
-import { EditCourseForm, useCourseEditor } from '@/features/edit-course'
-import CourseSummary from './CourseSummary'
 import { loadCourses } from '@/entities/course'
+import type { TableColumn } from '@/shared/ui'
+import { Button, Panel, Table, Select, Modal } from '@/shared/ui'
+import { EditCourseForm, useCourseEditor } from '@/features/edit-course'
+import {
+  CourseFilters,
+  useCourseFilters,
+  type CourseSortField,
+} from '@/features/filter-courses'
+import CourseSummary from './CourseSummary'
 import styles from './CourseDashboard.module.css'
-
-type CourseSortField = 'title' | 'seats'
-type CourseSort = SortConfig<CourseSortField>
 
 const CourseDashboard = () => {
   const [fixture, setFixture] = useState<CourseSource>('valid')
   const [hasChanges, setHasChanges] = useState(false)
-  const [category, setCategory] = useState('')
-  const [search, setSearch] = useState('')
+
   const [pendingFixture, setPendingFixture] = useState<CourseSource | null>(
     null,
   )
-  // const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null)
+
   const [loadedData, setLoadedData] = useState(() => loadCourses(fixture))
-  const [sort, setSort] = useState<CourseSort | null>(null)
 
   const courses: Course[] = loadedData.ok ? loadedData.data : []
 
   const editor = useCourseEditor(courses)
-
-  const categoryCourses = courses.filter(
-    (course) => !category || course.category === category,
-  )
-
-  const filteredCourses = categoryCourses.filter((course) =>
-    course.title.toLowerCase().includes(search.trim().toLowerCase()),
-  )
-
-  const sortedCourses = filteredCourses.toSorted((a: Course, b: Course) => {
-    if (!sort) return 0
-
-    switch (sort.field) {
-      case 'seats':
-        return sort.direction === 'asc' ? a.seats - b.seats : b.seats - a.seats
-      case 'title':
-        return sort.direction === 'asc'
-          ? a.title.localeCompare(b.title)
-          : b.title.localeCompare(a.title)
-      default:
-        return 0
-    }
-  })
+  const filters = useCourseFilters(courses)
 
   const isSelectedCourseHidden =
     editor.selectedCourseId !== null &&
-    !filteredCourses.some((course) => course.id === editor.selectedCourseId)
-
-  const totalSeats = filteredCourses.reduce(
-    (summ, course) => summ + course.seats,
-    0,
-  )
-
-  // const courseSelectHandler = (id: string) => {
-  //   setSelectedCourseId(id)
-  // }
-
-  const resetFiltersHandler = () => {
-    setCategory('')
-    setSearch('')
-  }
+    !filters.visibleCourses.some(
+      (course) => course.id === editor.selectedCourseId,
+    )
 
   const changeFixture = (source: CourseSource) => {
     setFixture(source)
     setLoadedData(loadCourses(source))
     setPendingFixture(null)
     setHasChanges(false)
-    resetFiltersHandler()
-    setSort(null)
+
+    filters.resetAll()
     editor.closeEditor()
   }
 
@@ -114,28 +80,6 @@ const CourseDashboard = () => {
 
     editor.closeEditor()
     setHasChanges(true)
-  }
-
-  const handleSort = (field: CourseSortField) => {
-    if (sort && sort.field === field && sort.direction === 'desc') {
-      setSort(null)
-
-      return
-    }
-
-    if (sort && sort.field === field) {
-      setSort({
-        field: field,
-        direction: sort.direction === 'asc' ? 'desc' : 'asc',
-      })
-
-      return
-    }
-
-    setSort({
-      field,
-      direction: 'asc',
-    })
   }
 
   const columns: TableColumn<Course, CourseSortField>[] = [
@@ -188,15 +132,6 @@ const CourseDashboard = () => {
   return (
     <>
       <div className={styles.catalog}>
-        {/* {
-          selectedCourseId && (
-            <Panel title="Выбранный курс">
-              <p className={styles.selectedCourse}>
-                Выбран курс: {courses.find(course => course.id === selectedCourseId)?.title}
-              </p>
-            </Panel>
-          )
-        } */}
         {editor.selectedCourse && editor.draft && (
           <EditCourseForm
             key={editor.selectedCourse.id}
@@ -224,32 +159,13 @@ const CourseDashboard = () => {
                 { value: 'duplicate', text: 'Дублирующиеся id' },
               ]}
             />
-            <div className={styles.filtersContainer}>
-              <Select
-                id="course-category"
-                label="Категория"
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-                placeholder="Выберите категорию"
-                options={[
-                  { value: '', text: 'Все категории' },
-                  { value: 'frontend', text: 'Frontend' },
-                  { value: 'fullstack', text: 'Fullstack' },
-                  { value: 'quality', text: 'Quality' },
-                ]}
-              />
-              <Input
-                id="course-search"
-                type="search"
-                label="Поиск"
-                placeholder="Название курса"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-              <Button variant="outline" onClick={resetFiltersHandler}>
-                Сбросить фильтры
-              </Button>
-            </div>
+            <CourseFilters
+              category={filters.category}
+              search={filters.search}
+              onCategoryChange={filters.setCategory}
+              onSearchChange={filters.setSearch}
+              onReset={filters.resetFilters}
+            />
           </div>
           <p className={styles.notice}>
             Все изменения хранятся в памяти приложения и сбрасываются при
@@ -260,17 +176,17 @@ const CourseDashboard = () => {
           <Panel
             title={
               <CourseSummary
-                totalCourses={filteredCourses.length}
-                totalSeats={totalSeats}
+                totalCourses={filters.visibleCourses.length}
+                totalSeats={filters.totalSeats}
               />
             }
           >
             <Table
-              rows={sortedCourses}
+              rows={filters.visibleCourses}
               getRowKey={(course) => course.id}
               columns={columns}
-              sort={sort}
-              onSort={handleSort}
+              sort={filters.sort}
+              onSort={filters.handleSort}
               emptyState={emptySearchResults}
               selectedRowKey={editor.selectedCourseId}
               onRowSelect={editor.selectCourse}

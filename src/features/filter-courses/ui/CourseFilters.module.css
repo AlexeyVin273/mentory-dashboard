@@ -1,0 +1,23 @@
+.filtersContainer {
+  display: grid;
+  grid-template-columns: minmax(11rem, 1fr) minmax(14rem, 1.65fr) max-content;
+  gap: 1rem;
+  align-items: end;
+  padding-inline-start: 1.5rem;
+  border-inline-start: 1px solid #dfe3ec;
+}
+
+@container (max-width: 60rem) {
+  .filtersContainer {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    padding-top: 1rem;
+    border-top: 1px solid #dfe3ec;
+  }
+}
+
+@container (max-width: 44rem) {
+  .filtersContainer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
