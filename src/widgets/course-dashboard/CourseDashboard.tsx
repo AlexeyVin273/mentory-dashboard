@@ -3,6 +3,7 @@ import type { Course, CourseSource } from '@/entities/course'
 import type { SortConfig, TableColumn } from '@/shared/ui'
 import { Button, Panel, Table, Select, Modal, Input } from '@/shared/ui'
 import { EditCourseForm } from '@/features/edit-course'
+import CourseSummary from './CourseSummary'
 import { loadCourses } from '@/entities/course'
 import styles from './CourseDashboard.module.css'
 
@@ -27,6 +28,7 @@ const CourseDashboard = () => {
   const categoryCourses = courses.filter(
     (course) => !category || course.category === category,
   )
+
   const filteredCourses = categoryCourses.filter((course) =>
     course.title.toLowerCase().includes(search.trim().toLowerCase()),
   )
@@ -45,6 +47,11 @@ const CourseDashboard = () => {
         return 0
     }
   })
+
+  const totalSeats = filteredCourses.reduce(
+    (summ, course) => summ + course.seats,
+    0,
+  )
 
   // const courseSelectHandler = (id: string) => {
   //   setSelectedCourseId(id)
@@ -218,7 +225,14 @@ const CourseDashboard = () => {
           </div>
         </Panel>
         {loadedData.ok && (
-          <Panel title={`Найдено курсов: ${sortedCourses.length}`}>
+          <Panel
+            title={
+              <CourseSummary
+                totalCourses={filteredCourses.length}
+                totalSeats={totalSeats}
+              />
+            }
+          >
             <Table
               rows={sortedCourses}
               getRowKey={(course) => course.id}

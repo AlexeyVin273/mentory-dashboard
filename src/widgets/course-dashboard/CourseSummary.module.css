@@ -1,0 +1,58 @@
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  color: #1d273b;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.item + .item {
+  padding-inline-start: 1.5rem;
+  border-inline-start: 1px solid #dfe3ec;
+}
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 1.875rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e40af;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  letter-spacing: normal;
+}
+
+.item + .item .badge {
+  background: #dcfce7;
+  color: #166534;
+}
+
+@container (max-width: 35rem) {
+  .summary {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.625rem;
+    font-size: 1rem;
+  }
+
+  .item {
+    justify-content: space-between;
+  }
+
+  .item + .item {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+}

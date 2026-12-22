@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 export type PanelProps = {
-  title: string
+  title: ReactNode
   children: ReactNode
   actions?: ReactNode
 }
