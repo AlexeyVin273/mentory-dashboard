@@ -1,12 +1,10 @@
 import { StrictMode } from 'react'
-import DashboardPage from '@/pages/dashboard'
+import { AppRouter } from './router/AppRouter'
 
 export default function App() {
   return (
     <StrictMode>
-      <main className="page-container">
-        <DashboardPage />
-      </main>
+      <AppRouter />
     </StrictMode>
   )
 }
