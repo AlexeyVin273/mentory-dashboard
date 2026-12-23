@@ -12,7 +12,7 @@ import ExperimentResults, { type ExperimentResult } from './ExperimentResults'
 import { createLabCourses } from '../model/createLabCourses'
 import styles from './CourseSearchLab.module.css'
 
-type Measurement = Omit<ExperimentResult, 'id' | 'observations'>
+type Measurement = Omit<ExperimentResult, 'id'>
 
 export const CourseSearchLab = () => {
   const [limit, setLimit] = useState(2000)
@@ -71,7 +71,6 @@ export const CourseSearchLab = () => {
       {
         ...lastMeasurement,
         id: prev.length + 1,
-        observations: '',
       },
     ])
 
