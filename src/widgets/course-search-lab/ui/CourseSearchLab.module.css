@@ -124,6 +124,17 @@
   outline-offset: 3px;
 }
 
+.measurement {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .lab input[type='checkbox']::before {
     transition: transform 150ms ease;

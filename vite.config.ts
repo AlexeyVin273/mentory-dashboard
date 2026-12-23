@@ -4,12 +4,15 @@ import svgr from 'vite-plugin-svgr'
 import { fileURLToPath, URL } from 'url'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   base: './',
   plugins: [react(), svgr()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      ...(command === 'build' && {
+        'react-dom/client': 'react-dom/profiling',
+      }),
     },
   },
-})
+}))
