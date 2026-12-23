@@ -1,14 +1,7 @@
-import { Panel } from '@/shared/ui'
+import { CourseSearchLab } from '@/widgets/course-search-lab'
 
 const SearchLabPage = () => {
-  return (
-    <Panel title="Лаборатория поиска">
-      <p>
-        Сравнение производительности обычного и отложенного поиска на большом
-        наборе данных.
-      </p>
-    </Panel>
-  )
+  return <CourseSearchLab />
 }
 
 export default SearchLabPage
