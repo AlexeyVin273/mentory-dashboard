@@ -3,7 +3,11 @@ import type { Course, CourseSource } from '@/entities/course'
 import { loadCourses } from '@/entities/course'
 import type { TableColumn } from '@/shared/ui'
 import { Button, Panel, Table, Select, Modal } from '@/shared/ui'
-import { EditCourseForm, useCourseEditor } from '@/features/edit-course'
+import {
+  EditCourseForm,
+  useCourseEditor,
+  type CourseUpdate,
+} from '@/features/edit-course'
 import {
   CourseFilters,
   useCourseFilters,
@@ -60,15 +64,24 @@ const CourseDashboard = () => {
     changeFixture(pendingFixture)
   }
 
-  const handleCourseSave = (updatedCourse: Course) => {
+  const handleCourseSave = (updatedCourse: CourseUpdate) => {
+    const selectedId = editor.selectedCourseId
+
+    if (selectedId === null) return
+
     setLoadedData((previous) => {
       if (!previous.ok) {
         return previous
       }
 
       const updatedCourses = previous.data.map((course) =>
-        course.id === updatedCourse.id
-          ? { ...updatedCourse, version: course.version + 1 }
+        course.id === selectedId
+          ? {
+              ...course,
+              ...updatedCourse,
+              available: updatedCourse.seats > 0,
+              version: course.version + 1,
+            }
           : course,
       )
 

@@ -70,11 +70,9 @@ export const EditCourseForm = ({
     }
 
     onSave({
-      ...course,
       title,
       category: draft.category,
       seats: seatsNumber,
-      available: seatsNumber > 0,
     })
   }
 
