@@ -39,3 +39,10 @@
   border-color: #b91c1c;
   background: #fffafa;
 }
+
+.error {
+  overflow-wrap: anywhere;
+  color: #b91c1c;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}

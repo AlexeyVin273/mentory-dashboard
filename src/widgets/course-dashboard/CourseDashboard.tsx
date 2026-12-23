@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import type { Course, CourseSource } from '@/entities/course'
 import { loadCourses } from '@/entities/course'
 import type { TableColumn } from '@/shared/ui'
@@ -30,12 +30,44 @@ const CourseDashboard = () => {
 
   const editor = useCourseEditor(courses)
   const filters = useCourseFilters(courses)
+  const catalogRef = useRef<HTMLDivElement>(null)
+  const returnFocusId = useRef<string | null>(null)
+
+  const closeEditor = () => {
+    returnFocusId.current = editor.selectedCourseId
+    editor.closeEditor()
+  }
+
+  useLayoutEffect(() => {
+    const id = returnFocusId.current
+    const catalog = catalogRef.current
+    if (id === null || !catalog) return
+
+    returnFocusId.current = null
+
+    const target =
+      catalog.querySelector<HTMLButtonElement>(
+        `button[data-edit-course="${id}"]`,
+      ) ?? catalog.querySelector<HTMLInputElement>('input[type="search"]')
+    target?.focus()
+  }, [editor.selectedCourseId])
 
   const isSelectedCourseHidden =
     editor.selectedCourseId !== null &&
     !filters.visibleCourses.some(
       (course) => course.id === editor.selectedCourseId,
     )
+
+  const handleCourseSelect = (course: Course) => {
+    if (course.id === editor.selectedCourseId) {
+      catalogRef.current
+        ?.querySelector<HTMLInputElement>('input[name="title"]')
+        ?.focus()
+      return
+    }
+
+    editor.selectCourse(course)
+  }
 
   const changeFixture = (source: CourseSource) => {
     setFixture(source)
@@ -91,7 +123,7 @@ const CourseDashboard = () => {
       }
     })
 
-    editor.closeEditor()
+    closeEditor()
     setHasChanges(true)
   }
 
@@ -130,7 +162,8 @@ const CourseDashboard = () => {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => editor.selectCourse(course)}
+          data-edit-course={course.id}
+          onClick={() => handleCourseSelect(course)}
         >
           Редактировать
         </Button>
@@ -144,7 +177,7 @@ const CourseDashboard = () => {
 
   return (
     <>
-      <div className={styles.catalog}>
+      <div className={styles.catalog} ref={catalogRef}>
         {editor.selectedCourse && editor.draft && (
           <EditCourseForm
             key={editor.selectedCourse.id}
@@ -153,7 +186,7 @@ const CourseDashboard = () => {
             isHidden={isSelectedCourseHidden}
             onChange={editor.setDraft}
             onSave={handleCourseSave}
-            onReset={editor.closeEditor}
+            onReset={closeEditor}
           />
         )}
 
@@ -195,6 +228,7 @@ const CourseDashboard = () => {
             }
           >
             <Table
+              ariaLabel="Список курсов"
               rows={filters.visibleCourses}
               getRowKey={(course) => course.id}
               columns={columns}
@@ -202,7 +236,7 @@ const CourseDashboard = () => {
               onSort={filters.handleSort}
               emptyState={emptySearchResults}
               selectedRowKey={editor.selectedCourseId}
-              onRowSelect={editor.selectCourse}
+              onRowSelect={handleCourseSelect}
             />
           </Panel>
         )}

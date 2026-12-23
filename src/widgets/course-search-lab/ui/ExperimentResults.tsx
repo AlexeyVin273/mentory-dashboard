@@ -54,6 +54,7 @@ const ExperimentResults = ({ results }: { results: ExperimentResult[] }) => {
         </summary>
 
         <Table
+          ariaLabel="Результаты эксперимента"
           rows={results}
           getRowKey={(row: ExperimentResult) => row.id}
           columns={columns}

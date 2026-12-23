@@ -97,6 +97,8 @@ export const EditCourseForm = ({
         <div className={styles.fields}>
           <Input
             id={`${formId}-title`}
+            name="title"
+            autoFocus
             label="Название курса"
             placeholder="Введите название"
             value={draft.title}
@@ -106,31 +108,24 @@ export const EditCourseForm = ({
             error={errors.title}
           />
 
-          <div>
-            <Select
-              id={`${formId}-category`}
-              label="Категория"
-              placeholder="Выберите категорию"
-              value={draft.category}
-              options={categories.map((category) => ({
-                value: category,
-                text: category,
-              }))}
-              onChange={(event) => {
-                const value = event.currentTarget.value
+          <Select
+            id={`${formId}-category`}
+            label="Категория"
+            placeholder="Выберите категорию"
+            value={draft.category}
+            options={categories.map((category) => ({
+              value: category,
+              text: category,
+            }))}
+            onChange={(event) => {
+              const value = event.currentTarget.value
 
-                if (isCategory(value)) {
-                  handleFieldChange('category', value)
-                }
-              }}
-            />
-
-            {errors.category && (
-              <span className={styles.error} role="alert">
-                {errors.category}
-              </span>
-            )}
-          </div>
+              if (isCategory(value)) {
+                handleFieldChange('category', value)
+              }
+            }}
+            error={errors.category}
+          />
 
           <Input
             id={`${formId}-seats`}

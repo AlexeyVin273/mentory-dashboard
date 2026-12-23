@@ -6,6 +6,7 @@ export type SelectProps = {
   id: string
   label: string
   placeholder: string
+  error?: string
   value: string
   options: {
     value: string
@@ -15,13 +16,8 @@ export type SelectProps = {
 }
 
 export const Select = (props: SelectProps) => {
-  const { id, label, placeholder, value, options, onChange } = props
-
-  const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    if (onChange) {
-      onChange(event)
-    }
-  }
+  const { id, label, placeholder, value, options, onChange, error } = props
+  const errorId = `${id}-error`
 
   return (
     <div className={fieldStyles.field}>
@@ -32,7 +28,9 @@ export const Select = (props: SelectProps) => {
         className={styles.select}
         id={id}
         value={value}
-        onChange={handleSelectChange}
+        onChange={onChange}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
       >
         <option disabled hidden>
           {placeholder}
@@ -43,6 +41,11 @@ export const Select = (props: SelectProps) => {
           </option>
         ))}
       </select>
+      {error && (
+        <span className={fieldStyles.error} id={errorId} role="alert">
+          {error}
+        </span>
+      )}
     </div>
   )
 }

@@ -20,6 +20,7 @@
 
 .heading {
   margin: 0 0 1rem;
+  overflow-wrap: anywhere;
   color: #1d273b;
   font-size: 1.125rem;
   font-weight: 600;
@@ -56,13 +57,10 @@
   font-size: 0.875rem;
 }
 
-.error {
-  color: #b91c1c;
-  font-size: 0.75rem;
-}
-
 @container (max-width: 48rem) {
   .editor {
+    position: static;
+    max-height: none;
     padding: 1rem;
   }
 

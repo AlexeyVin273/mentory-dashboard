@@ -1,14 +1,14 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { Button } from '../Button/Button'
 import type { ModalProps } from './Modal.types'
 import styles from './Modal.module.css'
 
 export const Modal = (props: ModalProps) => {
-  const { open, title, children, actions, onRequestClose } = props
+  const { id, open, title, children, actions, onRequestClose } = props
 
   const dialogRef = useRef<HTMLDialogElement>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current
 
     if (!open || !dialog) return
@@ -20,6 +20,8 @@ export const Modal = (props: ModalProps) => {
 
   return (
     <dialog
+      id={id}
+      aria-labelledby={`${id}-title`}
       ref={dialogRef}
       className={styles.modal}
       onCancel={(event) => {
@@ -28,7 +30,7 @@ export const Modal = (props: ModalProps) => {
       }}
     >
       <header>
-        <h2>{title}</h2>
+        <h2 id={`${id}-title`}>{title}</h2>
         <Button
           variant="icon-only"
           size="sm"

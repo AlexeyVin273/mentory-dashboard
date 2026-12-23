@@ -10,6 +10,7 @@ export const Table = <T, TSortField extends string = never>(
   props: TableProps<T, TSortField>,
 ) => {
   const {
+    ariaLabel,
     rows,
     getRowKey,
     columns,
@@ -35,7 +36,12 @@ export const Table = <T, TSortField extends string = never>(
   }
 
   return (
-    <div className={styles.tableScroll}>
+    <div
+      className={styles.tableScroll}
+      role="region"
+      aria-label={ariaLabel}
+      tabIndex={0}
+    >
       <table className={styles.table}>
         <thead>
           <tr>

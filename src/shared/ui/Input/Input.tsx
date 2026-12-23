@@ -3,8 +3,7 @@ import fieldStyles from '../Field.module.css'
 import styles from './Input.module.css'
 
 export const Input = (props: InputProps) => {
-  const { id, type, label, name, value, onChange, placeholder, hint, error } =
-    props
+  const { id, type = 'text', label, hint, error, ...inputProps } = props
 
   const hasError = Boolean(error)
   const errorId = `${id}-error`
@@ -20,13 +19,10 @@ export const Input = (props: InputProps) => {
         {label}
       </label>
       <input
+        {...inputProps}
         className={styles.input}
-        type={type || 'text'}
+        type={type}
         id={id}
-        name={name}
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
         aria-invalid={hasError}
         aria-describedby={describedBy || undefined}
       />
@@ -37,7 +33,7 @@ export const Input = (props: InputProps) => {
       )}
 
       {error && (
-        <span className={styles.error} id={errorId} role="alert">
+        <span className={fieldStyles.error} id={errorId} role="alert">
           {error}
         </span>
       )}

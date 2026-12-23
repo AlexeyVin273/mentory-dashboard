@@ -14,6 +14,7 @@ export type TableColumn<T, TSortField extends string = never> = {
 } & ({ id: TSortField; sortable: true } | { id: string; sortable?: false })
 
 export type TableProps<T, TSortField extends string = never> = {
+  ariaLabel: string
   rows: T[]
   getRowKey: (row: T) => Key
   columns: TableColumn<T, TSortField>[]

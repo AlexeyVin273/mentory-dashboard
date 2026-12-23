@@ -4,6 +4,11 @@
   overflow-x: auto;
 }
 
+.tableScroll:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
